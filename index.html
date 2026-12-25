@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Celia Imakhloufen · Ingénieure IA / LLMOps</title>
+<meta name="description" content="Portfolio de Celia Imakhloufen, ingénieure IA / LLMOps junior à Lyon : RAG, évaluation de prompts, MLOps, data science.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3ecfb; --bg2:#e7dbf8;
+  --ink:#24123a; --muted:#5d4b78; --soft:#7d6a99;
+  --accent:#7c4ddb; --accent2:#b07cf0; --accent3:#d9a8ec;
+  --glass:linear-gradient(140deg,rgba(255,255,255,.62),rgba(255,255,255,.22));
+  --glass-strong:linear-gradient(140deg,rgba(255,255,255,.8),rgba(255,255,255,.42));
+  --edge:rgba(255,255,255,.75); --edge-low:rgba(255,255,255,.25);
+  --shadow:0 24px 60px -28px rgba(76,34,140,.45),0 2px 6px -2px rgba(76,34,140,.12);
+  --chip:rgba(124,77,219,.1); --chip-ink:#5a2fb8;
+  --sheen:rgba(255,255,255,.55);
+  --b1:#c9a6f5; --b2:#e8b8ef; --b3:#a98bf0; --b4:#f4d6f7;
+  --r:28px;
+}
+[data-theme="dark"]{
+  --bg:#120a20; --bg2:#1c1030;
+  --ink:#f3ecff; --muted:#c5b6e0; --soft:#a391c4;
+  --accent:#c4a2ff; --accent2:#a377f2; --accent3:#e2b4f2;
+  --glass:linear-gradient(140deg,rgba(255,255,255,.13),rgba(255,255,255,.04));
+  --glass-strong:linear-gradient(140deg,rgba(255,255,255,.2),rgba(255,255,255,.08));
+  --edge:rgba(255,255,255,.28); --edge-low:rgba(255,255,255,.06);
+  --shadow:0 24px 60px -24px rgba(0,0,0,.7),0 2px 6px -2px rgba(0,0,0,.4);
+  --chip:rgba(196,162,255,.14); --chip-ink:#dcc8ff;
+  --sheen:rgba(255,255,255,.14);
+  --b1:#5b2fa8; --b2:#7a3a8f; --b3:#3d2a9a; --b4:#8a4bb0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.6;min-height:100vh;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background .5s,color .5s;
+}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:12px}
+
+/* ---------- fond animé ---------- */
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden;background:
+  radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%)}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;will-change:transform}
+.blob.a{width:46vw;height:46vw;left:-10vw;top:-12vw;background:var(--b1);animation:drift1 26s ease-in-out infinite}
+.blob.b{width:38vw;height:38vw;right:-8vw;top:8vh;background:var(--b2);animation:drift2 32s ease-in-out infinite}
+.blob.c{width:42vw;height:42vw;left:22vw;bottom:-20vw;background:var(--b3);animation:drift3 38s ease-in-out infinite}
+.blob.d{width:26vw;height:26vw;right:14vw;bottom:6vh;background:var(--b4);animation:drift1 30s ease-in-out infinite reverse}
+@keyframes drift1{50%{transform:translate(8vw,10vh) scale(1.15)}}
+@keyframes drift2{50%{transform:translate(-10vw,14vh) scale(.9)}}
+@keyframes drift3{50%{transform:translate(6vw,-12vh) scale(1.1)}}
+.grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- verre liquide ---------- */
+.glass{
+  position:relative;isolation:isolate;border-radius:var(--r);
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
+  border:1px solid var(--edge-low);
+  box-shadow:inset 0 1px 0 var(--edge),inset 1px 0 0 var(--edge-low),inset 0 -1px 0 var(--edge-low),var(--shadow);
+}
+.glass::before{ /* reflet qui suit le pointeur */
+  content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:radial-gradient(420px circle at var(--mx,30%) var(--my,0%),var(--sheen),transparent 60%);
+  opacity:.9;transition:opacity .4s;
+}
+.glass::after{ /* liseré spéculaire */
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,var(--edge),transparent 35%,transparent 65%,var(--edge-low));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+}
+.lift{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.lift:hover{transform:translateY(-6px) scale(1.012)}
+
+/* ---------- navigation ---------- */
+.nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:50;
+  display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;max-width:calc(100vw - 24px)}
+.nav .links{position:relative;display:flex;gap:2px}
+.nav a{position:relative;z-index:1;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);transition:color .3s;white-space:nowrap}
+.nav a.on,.nav a:hover{color:var(--ink)}
+.pill{position:absolute;top:0;left:0;height:100%;width:0;border-radius:999px;background:var(--glass-strong);
+  box-shadow:inset 0 1px 0 var(--edge),0 6px 16px -8px rgba(76,34,140,.5);
+  transition:transform .5s cubic-bezier(.3,1.3,.4,1),width .5s cubic-bezier(.3,1.3,.4,1)}
+.theme{width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;background:transparent;color:var(--ink);display:grid;place-items:center;flex:none}
+.theme:hover{background:var(--chip)}
+.theme svg{width:18px;height:18px}
+.langbtn{font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.04em}
+[data-theme="light"] .moon,[data-theme="dark"] .sun{display:none}
+
+/* ---------- mise en page ---------- */
+.wrap{width:min(1120px,calc(100% - 40px));margin:0 auto}
+section{padding:64px 0}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+h2{font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.03em;font-weight:800;margin-bottom:28px}
+h3{font-size:19px;letter-spacing:-.015em;font-weight:700;line-height:1.3}
+p{color:var(--muted)}
+.grad{background:linear-gradient(100deg,var(--accent),var(--accent2) 50%,var(--accent3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--chip);color:var(--chip-ink);font-size:12.5px;font-weight:600;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+
+/* ---------- accueil ---------- */
+.hero{padding:150px 0 40px}
+.hero-card{padding:clamp(28px,5vw,60px);border-radius:40px;display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:center}
+.status{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:999px;background:var(--glass-strong);font-size:13px;font-weight:600;color:var(--ink);box-shadow:inset 0 1px 0 var(--edge);margin-bottom:22px}
+.dot{width:8px;height:8px;border-radius:50%;background:#35c98a;box-shadow:0 0 0 4px rgba(53,201,138,.22);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(53,201,138,0)}}
+h1{font-size:clamp(40px,7vw,76px);line-height:1;letter-spacing:-.045em;font-weight:800}
+.role{font-size:clamp(18px,2.4vw,24px);font-weight:600;margin:14px 0 18px;color:var(--ink)}
+.lead{font-size:17px;max-width:56ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.btn:hover{transform:translateY(-2px)}
+.btn svg{width:17px;height:17px}
+.btn.primary{color:#fff;background:linear-gradient(135deg,#8e5cf0,#6a3bd0);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 14px 30px -12px rgba(106,59,208,.8)}
+.btn.ghost{background:var(--glass-strong);box-shadow:inset 0 1px 0 var(--edge),var(--shadow)}
+.orb-box{display:grid;place-items:center}
+.orb{width:min(300px,70vw);aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;
+  background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.95),rgba(255,255,255,.1) 38%,transparent 60%),
+             radial-gradient(circle at 70% 80%,var(--accent3),transparent 55%),
+             linear-gradient(140deg,var(--accent2),var(--accent));
+  box-shadow:inset 0 -18px 40px rgba(60,20,120,.45),inset 0 10px 30px rgba(255,255,255,.5),0 40px 80px -30px rgba(106,59,208,.8);
+  animation:float 7s ease-in-out infinite}
+.orb span{font-size:92px;font-weight:800;letter-spacing:-.06em;color:#fff;text-shadow:0 6px 24px rgba(50,10,110,.45)}
+.orb::after{content:"";position:absolute;inset:-16px;border-radius:50%;border:1px solid var(--edge);opacity:.6}
+@keyframes float{50%{transform:translateY(-14px)}}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+.stat{padding:22px 24px;border-radius:24px}
+.stat b{display:block;font-size:clamp(28px,3.4vw,38px);font-weight:800;letter-spacing:-.04em;line-height:1.1}
+.stat span{font-size:13.5px;color:var(--muted);font-weight:500}
+
+/* ---------- expérience ---------- */
+.xp{padding:clamp(24px,3.5vw,40px);margin-bottom:20px}
+.xp-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;align-items:baseline;margin-bottom:6px}
+.xp-head .when{font-size:13.5px;font-weight:600;color:var(--accent)}
+.xp .org{font-size:14.5px;font-weight:500;color:var(--soft);margin-bottom:20px}
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.pillar{padding:18px 20px;border-radius:20px;background:var(--glass-strong);box-shadow:inset 0 1px 0 var(--edge)}
+.pillar h4{font-size:14px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.pillar h4 i{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));flex:none}
+.pillar p{font-size:14px;line-height:1.55}
+.pillar strong{color:var(--ink);font-weight:700}
+
+/* ---------- projets ---------- */
+.filters{display:inline-flex;gap:2px;padding:5px;border-radius:999px;margin-bottom:24px;flex-wrap:wrap}
+.filters button{border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer;transition:.3s}
+.filters button[aria-pressed="true"]{background:var(--glass-strong);color:var(--ink);box-shadow:inset 0 1px 0 var(--edge),0 6px 16px -8px rgba(76,34,140,.5)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.card{grid-column:span 2;padding:26px;display:flex;flex-direction:column;gap:12px;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.card.wide{grid-column:span 3}
+.card.hide{display:none}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(140deg,var(--accent2),var(--accent));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 20px -10px rgba(106,59,208,.8)}
+.icon svg{width:22px;height:22px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.card p{font-size:14.5px;flex:1}
+.card .big{font-size:14.5px}
+.card .big b{color:var(--ink)}
+.more{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--accent);margin-top:4px}
+.more svg{width:15px;height:15px;transition:transform .3s}
+.card:hover .more svg{transform:translate(3px,-3px)}
+
+/* ---------- compétences / formation ---------- */
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px}
+.skill{padding:26px}
+.skill h3{margin-bottom:14px}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-top:18px}
+.edu{padding:28px}
+.edu li{list-style:none;padding:14px 0;border-bottom:1px solid var(--edge-low);display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.edu li:last-child{border:0;padding-bottom:0}
+.edu li:first-child{padding-top:0}
+.edu b{display:block;font-size:15.5px}
+.edu small{font-size:13.5px;color:var(--soft)}
+.edu time{font-size:13px;font-weight:600;color:var(--accent);white-space:nowrap}
+.lang{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.lang .lbl{display:flex;justify-content:space-between;font-size:14.5px;font-weight:600;margin-bottom:6px}
+.lang .lbl span{color:var(--soft);font-weight:500}
+.bar{height:8px;border-radius:99px;background:var(--chip);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1) .2s}
+.in .bar i{width:var(--w)}
+
+/* ---------- contact ---------- */
+.contact{padding:clamp(32px,6vw,72px);border-radius:40px;text-align:center}
+.contact h2{margin-bottom:14px}
+.contact p{max-width:52ch;margin:0 auto;font-size:17px}
+.contact .cta{justify-content:center}
+footer{padding:36px 0 48px;text-align:center;font-size:13px;color:var(--soft)}
+
+/* ---------- apparition ---------- */
+.rv{opacity:0;transform:translateY(26px) scale(.985);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .hero-card{grid-template-columns:1fr}.orb-box{order:-1}.orb{width:170px}.orb span{font-size:54px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .card,.card.wide{grid-column:span 6}
+  .two{grid-template-columns:1fr}
+  .nav{top:auto;bottom:14px}
+  .nav a{padding:9px 11px;font-size:13px}
+  html{scroll-padding-top:24px}.hero{padding-top:40px}
+  footer{padding-bottom:96px}
+}
+@media (max-width:420px){.nav a{padding:8px 8px;font-size:12px}.edu li{flex-direction:column;gap:2px}}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}.rv{opacity:1;transform:none}.bar i{width:var(--w)}
+}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+  <div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="blob d"></div>
+  <div class="grain"></div>
+</div>
+
+<nav class="nav glass" aria-label="Navigation principale">
+  <div class="links">
+    <span class="pill" aria-hidden="true"></span>
+    <a href="#accueil" class="on">Accueil</a>
+    <a href="#experience">Expérience</a>
+    <a href="#projets">Projets</a>
+    <a href="#competences">Compétences</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <button class="theme" type="button" aria-label="Basculer entre thème clair et thème sombre">
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+  <button class="theme langbtn" type="button" data-noi18n aria-label="Switch to English">EN</button>
+</nav>
+
+<main>
+<!-- ============ ACCUEIL ============ -->
+<section class="hero" id="accueil">
+  <div class="wrap">
+    <div class="hero-card glass rv">
+      <div>
+        <div class="status"><span class="dot"></span>Disponible dès février 2027 · CDI ou CDD</div>
+        <h1>Celia <span class="grad">Imakhloufen</span></h1>
+        <p class="role">Ingénieure IA / LLMOps junior</p>
+        <p class="lead">Je conçois et j'industrialise des applications d'IA générative : moteurs RAG, évaluation de prompts, suivi des coûts et intégration continue. Étudiante en Master 2 Data, Sécurité et Informatique à l'ISFA (Université Lyon 1), j'associe le développement Python à une formation solide en statistique et en machine learning.</p>
+        <div class="cta">
+          <a class="btn primary" href="#projets">Voir mes projets
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn ghost" href="https://github.com/celiarazika" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.200-3.200-.1-.3-.5-1.500.100-3.200 0 0 1-.3 3.300 1.200a11.500 11.500 0 0 1 6 0c2.300-1.500 3.300-1.200 3.300-1.200.7 1.700.2 2.900.100 3.200.800.800 1.200 1.900 1.200 3.200 0 4.600-2.800 5.600-5.500 5.900.400.400.800 1.100.800 2.200v3.300c0 .300.200.700.800.600A12 12 0 0 0 12 .5z"/></svg>
+            GitHub</a>
+        </div>
+      </div>
+      <div class="orb-box"><div class="orb" aria-hidden="true"><span>CI</span></div></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat glass lift rv" style="--d:.05s"><b class="grad" data-count="1500" data-suffix="+">1 500+</b><span>tests pytest en intégration continue</span></div>
+      <div class="stat glass lift rv" style="--d:.1s"><b class="grad" data-count="80">80</b><span>questions pour évaluer un prompt système</span></div>
+      <div class="stat glass lift rv" style="--d:.15s"><b class="grad" data-count="85" data-prefix="−" data-suffix=" %">−85 %</b><span>de temps de traitement par l'automatisation</span></div>
+      <div class="stat glass lift rv" style="--d:.2s"><b class="grad" data-count="15">15</b><span>dépôts publics sur GitHub</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPÉRIENCE ============ -->
+<section id="experience">
+  <div class="wrap">
+    <span class="eyebrow rv">Parcours professionnel</span>
+    <h2 class="rv">Expérience</h2>
+
+    <article class="xp glass rv">
+      <div class="xp-head"><h3>Ingénieure IA / LLMOps · stage de fin d'études</h3><span class="when">Sept. 2026 – Janv. 2027</span></div>
+      <p class="org">MyAiFactory · IA appliquée et formation (plateforme e-learning MyAiFormation)</p>
+      <div class="pillars">
+        <div class="pillar"><h4><i></i>MyAiCoach</h4><p>Reprise et extension d'un moteur de coaching IA avec <strong>RAG</strong>, à partir d'une base de code existante : Python, FastAPI, PostgreSQL / pgvector, gpt-oss-120b et Mistral via Scaleway.</p></div>
+        <div class="pillar"><h4><i></i>RAG et évaluation</h4><p>Recherche vectorielle améliorée (parcours itératif de l'index HNSW), réponses limitées au cours de l'apprenant, indexation tolérante aux erreurs. Nouveau prompt comparé à l'ancien sur 80 questions : formule répétitive ramenée de <strong>70 à 4 occurrences</strong>.</p></div>
+        <div class="pillar"><h4><i></i>Fonctionnalités</h4><p>Assistant pour les visiteurs du site, qui répond à partir de fiches validées, API de suivi de <strong>32 compétences</strong> et recommandation de la prochaine action de l'apprenant.</p></div>
+        <div class="pillar"><h4><i></i>LLMOps</h4><p>Journal des dépenses pour chaque appel de modèle, <strong>plafond budgétaire mensuel</strong>, limiteur de débit partagé entre serveurs, pages de suivi des coûts et de l'état des intégrations.</p></div>
+        <div class="pillar"><h4><i></i>MLOps</h4><p>Image Docker et intégration continue GitHub Actions (<strong>plus de 1 500 tests pytest</strong>, construction de l'image), mode production qui vérifie la configuration au démarrage.</p></div>
+      </div>
+    </article>
+
+    <article class="xp glass rv">
+      <div class="xp-head"><h3>Data Analyst · stage de Master 1</h3><span class="when">Juil. – Août 2025</span></div>
+      <p class="org">SHAKA · boutique Amazon, Lyon</p>
+      <div class="pillars">
+        <div class="pillar"><h4><i></i>Analyse</h4><p>Extraction, nettoyage et analyse de plus de <strong>15 000 transactions mensuelles</strong> (Amazon Seller Central) ; 8 tableaux de bord suivant plus de 50 indicateurs.</p></div>
+        <div class="pillar"><h4><i></i>Automatisation</h4><p>Scripts Python et VBA : temps de traitement réduit de <strong>85 %</strong>, de 60 à 9 heures par mois.</p></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ PROJETS ============ -->
+<section id="projets">
+  <div class="wrap">
+    <span class="eyebrow rv">Réalisations</span>
+    <h2 class="rv">Projets</h2>
+    <div class="filters glass rv" role="group" aria-label="Filtrer les projets">
+      <button type="button" data-f="all" aria-pressed="true">Tous</button>
+      <button type="button" data-f="ia" aria-pressed="false">IA et machine learning</button>
+      <button type="button" data-f="data" aria-pressed="false">Data et cloud</button>
+      <button type="button" data-f="secu" aria-pressed="false">Cybersécurité</button>
+    </div>
+
+    <div class="grid">
+      <a class="card wide glass lift rv" data-c="ia" href="https://github.com/celiarazika/extraction-donnees-sinistres" target="_blank" rel="noopener">
+        <div class="top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.900 5.100L19 10l-5.100 1.900L12 17l-1.900-5.100L5 10l5.100-1.900z"/><path d="M19 15l.8 2.200L22 18l-2.200.8L19 21l-.8-2.200L16 18l2.200-.8z"/></svg></span><span class="tag">IA générative · M2</span></div>
+        <h3>IA générative pour l'assurance : données synthétiques et LLM local</h3>
+        <p>Génération de sinistres automobiles synthétiques (CTGAN, TVAE) à partir de <b>58 592 contrats</b>, descriptions rédigées par un LLM local (Ollama, phi-3.5), évaluation avec XGBoost face à une référence et à SMOTE, application Streamlit.</p>
+        <div class="chips"><span class="chip">CTGAN / TVAE</span><span class="chip">Ollama</span><span class="chip">XGBoost</span><span class="chip">Streamlit</span></div>
+        <span class="more">Voir le dépôt <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+      </a>
+
+      <a class="card wide glass lift rv" data-c="data" href="https://github.com/celiarazika/steam-games-cloud-run" target="_blank" rel="noopener" style="--d:.08s">
+        <div class="top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.500 19a4.500 4.500 0 0 0 .5-9A6 6 0 0 0 6.300 11.200 4 4 0 0 0 7 19z"/></svg></span><span class="tag">Cloud · M2</span></div>
+        <h3>Catalogue de jeux Steam sur Google Cloud Run</h3>
+        <p>Application 3-tiers : processus ETL, API REST (Node.js, Express, MongoDB), conteneurisation Docker, déploiement sur Google Cloud Run via Cloud Build et tests de charge.</p>
+        <div class="chips"><span class="chip">Node.js</span><span class="chip">MongoDB</span><span class="chip">Docker</span><span class="chip">Cloud Run</span></div>
+        <span class="more">Voir le dépôt <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+      </a>
+
+      <div class="card glass lift rv" data-c="ia">
+        <div class="top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.500" y="5" width="19" height="14" rx="3"/><path d="M2.500 10h19M7 15h3"/></svg></span><span class="tag">Machine learning · M1</span></div>
+        <h3>Détection de fraude bancaire</h3>
+        <p><b>284 807 transactions</b> très déséquilibrées (0,17 % de fraude) : comparaison de modèles supervisés (Random Forest, Gradient Boosting, SVC) et non supervisés (Isolation Forest, LOF, K-means).</p>
+        <div class="chips"><span class="chip">Scikit-learn</span><span class="chip">Détection d'anomalies</span></div>
+      </div>
+
+      <a class="card glass lift rv" data-c="ia" href="https://github.com/celiarazika/claims-cost-regression" target="_blank" rel="noopener" style="--d:.06s">
+        <div class="top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></span><span class="tag">Régression · M1</span></div>
+        <h3>Prédiction du coût ultime de sinistres</h3>
+        <p>Pipelines scikit-learn, feature engineering, TF-IDF et comparaison de quatre modèles de régression.</p>
+        <div class="chips"><span class="chip">Scikit-learn</span><span class="chip">TF-IDF</span><span class="chip">Jupyter</span></div>
+        <span class="more">Voir le dépôt <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+      </a>
+
+      <a class="card glass lift rv" data-c="data" href="https://github.com/celiarazika/moto-insurance-monte-carlo" target="_blank" rel="noopener" style="--d:.12s">
+        <div class="top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.500" cy="8.500" r="1.200" fill="currentColor"/><circle cx="15.500" cy="15.500" r="1.200" fill="currentColor"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/></svg></span><span class="tag">Actuariat · M1</span></div>
+        <h3>Assurance moto : simulation Monte Carlo</h3>
+        <p>Chaîne de Markov pour la météo et simulation Monte Carlo du remboursement attendu de sinistres moto.</p>
+        <div class="chips"><span class="chip">Python</span><span class="chip">Chaîne de Markov</span><span class="chip">Monte Carlo</span></div>
+        <span class="more">Voir le dépôt <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+      </a>
+
+      <a class="card glass lift rv" data-c="secu" href="https://github.com/celiarazika/mitm-lab" target="_blank" rel="noopener">
+        <div class="top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="tag">Sécurité · M2</span></div>
+        <h3>Atelier Man-in-the-Middle</h3>
+        <p>Atelier dockerisé : proxy d'interception, vol de session et contre-mesures. Conçu pour la plateforme DIABLE v3.</p>
+        <div class="chips"><span class="chip">Node.js</span><span class="chip">Docker</span></div>
+        <span class="more">Voir le dépôt <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+      </a>
+
+      <a class="card glass lift rv" data-c="secu" href="https://github.com/celiarazika/nosql-injection-lab" target="_blank" rel="noopener" style="--d:.06s">
+        <div class="top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12v6c0 1.700 3.600 3 8 3s8-1.300 8-3v-6"/></svg></span><span class="tag">Sécurité · M2</span></div>
+        <h3>Atelier d'injection NoSQL</h3>
+        <p>Injection NoSQL sur MongoDB en environnement dockerisé : contournement d'authentification et contre-mesures.</p>
+        <div class="chips"><span class="chip">MongoDB</span><span class="chip">Docker</span></div>
+        <span class="more">Voir le dépôt <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+      </a>
+
+      <a class="card glass lift rv" data-c="secu" href="https://github.com/celiarazika/apache-log-forensics" target="_blank" rel="noopener" style="--d:.12s">
+        <div class="top"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.500"/><path d="M20 20l-4.300-4.300"/></svg></span><span class="tag">Forensique · M2</span></div>
+        <h3>Analyse forensique de logs Apache</h3>
+        <p>Scripts Python et Bash : repérage des accès suspects, des méthodes illégitimes et des referers.</p>
+        <div class="chips"><span class="chip">Python</span><span class="chip">Bash</span></div>
+        <span class="more">Voir le dépôt <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPÉTENCES ============ -->
+<section id="competences">
+  <div class="wrap">
+    <span class="eyebrow rv">Savoir-faire</span>
+    <h2 class="rv">Compétences</h2>
+    <div class="skills">
+      <div class="skill glass lift rv"><h3>IA générative et LLMOps</h3><div class="chips"><span class="chip">RAG</span><span class="chip">Embeddings</span><span class="chip">Recherche vectorielle (pgvector)</span><span class="chip">Prompt engineering</span><span class="chip">Évaluation de prompts</span><span class="chip">Suivi des coûts</span><span class="chip">Ollama</span></div></div>
+      <div class="skill glass lift rv" style="--d:.06s"><h3>MLOps et développement</h3><div class="chips"><span class="chip">Docker</span><span class="chip">GitHub Actions</span><span class="chip">FastAPI</span><span class="chip">pytest</span><span class="chip">Alembic</span><span class="chip">Git</span><span class="chip">Linux</span><span class="chip">Google Cloud</span><span class="chip">Scaleway</span><span class="chip">AWS</span><span class="chip">HTML / CSS / JavaScript</span></div></div>
+      <div class="skill glass lift rv" style="--d:.12s"><h3>Data</h3><div class="chips"><span class="chip">Python (Pandas, NumPy, SciPy)</span><span class="chip">SQL (PostgreSQL, MySQL)</span><span class="chip">MongoDB</span><span class="chip">R</span><span class="chip">ETL</span><span class="chip">Statistique et économétrie</span><span class="chip">Power BI</span><span class="chip">Streamlit</span><span class="chip">Plotly</span></div></div>
+      <div class="skill glass lift rv"><h3>Machine learning</h3><div class="chips"><span class="chip">Scikit-learn</span><span class="chip">XGBoost</span><span class="chip">PyTorch</span><span class="chip">TensorFlow</span><span class="chip">Classification</span><span class="chip">Clustering</span><span class="chip">Détection d'anomalies</span><span class="chip">CTGAN / TVAE</span></div></div>
+      <div class="skill glass lift rv" style="--d:.06s"><h3>Développement assisté par IA</h3><div class="chips"><span class="chip">Claude Code</span><span class="chip">Codex</span><span class="chip">Gemini</span><span class="chip">Antigravity</span><span class="chip">Serveurs MCP</span><span class="chip">Revue de code</span><span class="chip">Validation par les tests</span></div></div>
+      <div class="skill glass lift rv" style="--d:.12s"><h3>Cybersécurité</h3><div class="chips"><span class="chip">Injection NoSQL</span><span class="chip">Man-in-the-Middle</span><span class="chip">Analyse de logs</span><span class="chip">Cryptographie</span><span class="chip">Contre-mesures</span></div></div>
+    </div>
+
+    <div class="two">
+      <div class="edu glass rv">
+        <h3 style="margin-bottom:18px">Formation</h3>
+        <ul>
+          <li><div><b>Master 2 Data, Sécurité et Informatique</b><small>ISFA · Université Lyon 1</small></div><time>Diplôme prévu en juin 2027</time></li>
+          <li><div><b>Master 1 Économétrie et Statistiques</b><small>ISFA · Université Lyon 1</small></div><time>2024 – 2025</time></li>
+          <li><div><b>Licence Mathématiques et Informatique Appliquées, parcours Économie</b><small>Université Grenoble Alpes</small></div><time>2021 – 2024</time></li>
+        </ul>
+      </div>
+      <div class="edu glass rv" style="--d:.08s">
+        <h3>Langues</h3>
+        <div class="lang">
+          <div><div class="lbl">Français <span>Langue maternelle</span></div><div class="bar"><i style="--w:100%"></i></div></div>
+          <div><div class="lbl">Anglais <span>C1</span></div><div class="bar"><i style="--w:85%"></i></div></div>
+          <div><div class="lbl">Italien <span>B2</span></div><div class="bar"><i style="--w:68%"></i></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact">
+  <div class="wrap">
+    <div class="contact glass rv">
+      <span class="eyebrow">Contact</span>
+      <h2>Travaillons <span class="grad">ensemble</span></h2>
+      <p>Je recherche un poste en IA générative, MLOps / LLMOps, data science ou data engineering, en CDI ou en CDD, à partir de février 2027. Basée à Lyon.</p>
+      <div class="cta">
+        <a class="btn primary" href="mailto:celiaimakhloufen@gmail.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.500 7.500l8.500 6 8.500-6"/></svg>
+          celiaimakhloufen@gmail.com</a>
+        <a class="btn ghost" href="https://github.com/celiarazika" target="_blank" rel="noopener">github.com/celiarazika</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>© 2026 Celia Imakhloufen · Lyon, France</footer>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Thème : préférence système, puis choix mémorisé
+  let saved = null; try { saved = localStorage.getItem('theme'); } catch (e) {}
+  root.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.querySelector('.theme').addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+  });
+
+  // Reflet du verre qui suit le pointeur
+  document.addEventListener('pointermove', e => {
+    const el = e.target.closest && e.target.closest('.glass');
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+
+  // Pastille de navigation
+  const links = [...document.querySelectorAll('.nav .links a')];
+  const pill = document.querySelector('.pill');
+  const movePill = () => {
+    const a = document.querySelector('.nav a.on'); if (!a) return;
+    pill.style.width = a.offsetWidth + 'px';
+    pill.style.transform = `translateX(${a.offsetLeft}px)`;
+  };
+  const setActive = id => { links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id)); movePill(); };
+  const sections = links.map(a => document.querySelector(a.getAttribute('href')));
+  const spy = () => {
+    const y = scrollY + innerHeight * .38;
+    let cur = sections[0];
+    sections.forEach(s => { if (s.offsetTop <= y) cur = s; });
+    if (innerHeight + scrollY >= document.body.scrollHeight - 4) cur = sections[sections.length - 1];
+    setActive(cur.id);
+  };
+  addEventListener('scroll', spy, { passive: true });
+  addEventListener('resize', movePill);
+  document.fonts && document.fonts.ready.then(movePill);
+  spy();
+
+  // Compteurs
+  let lang = 'fr';
+  const fmt = n => lang === 'en' ? n.toLocaleString('en-US') : n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ');
+  const sufOf = el => { const x = el.dataset.suffix || ''; return lang === 'en' ? x.trim() : x; };
+  const count = el => {
+    const end = +el.dataset.count, pre = el.dataset.prefix || '', suf = sufOf(el);
+    if (reduce) return;
+    const t0 = performance.now(), dur = 1400;
+    const step = t => {
+      const p = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      el.textContent = pre + fmt(v) + sufOf(el);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  // Apparition au défilement
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    e.target.querySelectorAll('[data-count]').forEach(count);
+    io.unobserve(e.target);
+  }), { threshold: .12 });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  // Langue : français ou anglais
+  const EN = {
+    "Accueil":"Home","Expérience":"Experience","Projets":"Projects","Compétences":"Skills",
+    "Disponible dès février 2027 · CDI ou CDD":"Available from February 2027 · permanent or fixed-term",
+    "Ingénieure IA / LLMOps junior":"Junior AI / LLMOps Engineer",
+    "Je conçois et j'industrialise des applications d'IA générative : moteurs RAG, évaluation de prompts, suivi des coûts et intégration continue. Étudiante en Master 2 Data, Sécurité et Informatique à l'ISFA (Université Lyon 1), j'associe le développement Python à une formation solide en statistique et en machine learning.":"I build and industrialise generative AI applications: RAG engines, prompt evaluation, cost monitoring and continuous integration. A second-year Master's student in Data, Security and Computer Science at ISFA (Université Lyon 1), I combine hands-on Python development with a solid background in statistics and machine learning.",
+    "Voir mes projets":"See my projects",
+    "tests pytest en intégration continue":"pytest tests in continuous integration",
+    "questions pour évaluer un prompt système":"questions to evaluate a system prompt",
+    "de temps de traitement par l'automatisation":"processing time through automation",
+    "dépôts publics sur GitHub":"public repositories on GitHub",
+    "Parcours professionnel":"Professional background",
+    "Ingénieure IA / LLMOps · stage de fin d'études":"AI / LLMOps Engineer · final-year internship",
+    "Sept. 2026 – Janv. 2027":"Sept. 2026 – Jan. 2027",
+    "MyAiFactory · IA appliquée et formation (plateforme e-learning MyAiFormation)":"MyAiFactory · Applied AI and training (MyAiFormation e-learning platform)",
+    "RAG et évaluation":"RAG and evaluation","Fonctionnalités":"Features","Analyse":"Analysis","Automatisation":"Automation",
+    "Reprise et extension d'un moteur de coaching IA avec":"Took over and extended an AI coaching engine with",
+    ", à partir d'une base de code existante : Python, FastAPI, PostgreSQL / pgvector, gpt-oss-120b et Mistral via Scaleway.":", starting from an existing codebase: Python, FastAPI, PostgreSQL / pgvector, gpt-oss-120b and Mistral via Scaleway.",
+    "Recherche vectorielle améliorée (parcours itératif de l'index HNSW), réponses limitées au cours de l'apprenant, indexation tolérante aux erreurs. Nouveau prompt comparé à l'ancien sur 80 questions : formule répétitive ramenée de":"Improved vector search (iterative HNSW index scan), answers restricted to the learner's course, error-tolerant indexing. New system prompt compared with the previous one on 80 questions: repetitive phrase reduced from",
+    "70 à 4 occurrences":"70 to 4 occurrences",
+    "Assistant pour les visiteurs du site, qui répond à partir de fiches validées, API de suivi de":"Assistant for website visitors that answers from validated fact sheets, API tracking",
+    "32 compétences":"32 skills",
+    "et recommandation de la prochaine action de l'apprenant.":"and recommendation of the learner's next action.",
+    "Journal des dépenses pour chaque appel de modèle,":"Spending log for each model call,",
+    "plafond budgétaire mensuel":"monthly budget cap",
+    ", limiteur de débit partagé entre serveurs, pages de suivi des coûts et de l'état des intégrations.":", rate limiter shared across servers, monitoring pages for costs and integration health.",
+    "Image Docker et intégration continue GitHub Actions (":"Docker image and GitHub Actions continuous integration (",
+    "plus de 1 500 tests pytest":"more than 1,500 pytest tests",
+    ", construction de l'image), mode production qui vérifie la configuration au démarrage.":", image build), production mode that checks the configuration at startup.",
+    "Data Analyst · stage de Master 1":"Data Analyst · first-year Master's internship",
+    "Juil. – Août 2025":"July – Aug. 2025",
+    "SHAKA · boutique Amazon, Lyon":"SHAKA · Amazon store, Lyon",
+    "Extraction, nettoyage et analyse de plus de":"Extracted, cleaned and analysed more than",
+    "15 000 transactions mensuelles":"15,000 monthly transactions",
+    "(Amazon Seller Central) ; 8 tableaux de bord suivant plus de 50 indicateurs.":"(Amazon Seller Central); 8 dashboards tracking more than 50 indicators.",
+    "Scripts Python et VBA : temps de traitement réduit de":"Python and VBA scripts: processing time cut by",
+    "85 %":"85%",
+    ", de 60 à 9 heures par mois.":", from 60 to 9 hours per month.",
+    "Réalisations":"Work","Tous":"All","IA et machine learning":"AI and machine learning","Data et cloud":"Data and cloud","Cybersécurité":"Cybersecurity",
+    "IA générative · M2":"Generative AI · M2",
+    "IA générative pour l'assurance : données synthétiques et LLM local":"Generative AI for insurance: synthetic data and local LLM",
+    "Génération de sinistres automobiles synthétiques (CTGAN, TVAE) à partir de":"Synthetic car insurance claims (CTGAN, TVAE) generated from",
+    "58 592 contrats":"58,592 policies",
+    ", descriptions rédigées par un LLM local (Ollama, phi-3.5), évaluation avec XGBoost face à une référence et à SMOTE, application Streamlit.":", descriptions written by a local LLM (Ollama, phi-3.5), evaluation with XGBoost against a baseline and SMOTE, Streamlit app.",
+    "Voir le dépôt":"View repository",
+    "Catalogue de jeux Steam sur Google Cloud Run":"Steam game catalogue on Google Cloud Run",
+    "Application 3-tiers : processus ETL, API REST (Node.js, Express, MongoDB), conteneurisation Docker, déploiement sur Google Cloud Run via Cloud Build et tests de charge.":"Three-tier application: ETL process, REST API (Node.js, Express, MongoDB), Docker containerisation, deployment on Google Cloud Run via Cloud Build and load testing.",
+    "Détection de fraude bancaire":"Bank fraud detection",
+    "284 807 transactions":"284,807 transactions",
+    "très déséquilibrées (0,17 % de fraude) : comparaison de modèles supervisés (Random Forest, Gradient Boosting, SVC) et non supervisés (Isolation Forest, LOF, K-means).":"with heavy class imbalance (0.17% fraud): comparison of supervised models (Random Forest, Gradient Boosting, SVC) and unsupervised models (Isolation Forest, LOF, K-means).",
+    "Détection d'anomalies":"Anomaly detection",
+    "Régression · M1":"Regression · M1",
+    "Prédiction du coût ultime de sinistres":"Ultimate claims cost prediction",
+    "Pipelines scikit-learn, feature engineering, TF-IDF et comparaison de quatre modèles de régression.":"scikit-learn pipelines, feature engineering, TF-IDF and comparison of four regression models.",
+    "Actuariat · M1":"Actuarial science · M1",
+    "Assurance moto : simulation Monte Carlo":"Motorcycle insurance: Monte Carlo simulation",
+    "Chaîne de Markov pour la météo et simulation Monte Carlo du remboursement attendu de sinistres moto.":"Markov chain for the weather and Monte Carlo simulation of the expected payout on motorcycle claims.",
+    "Chaîne de Markov":"Markov chain",
+    "Sécurité · M2":"Security · M2",
+    "Atelier Man-in-the-Middle":"Man-in-the-Middle lab",
+    "Atelier dockerisé : proxy d'interception, vol de session et contre-mesures. Conçu pour la plateforme DIABLE v3.":"Dockerised lab: interception proxy, session hijacking and countermeasures. Built for the DIABLE v3 platform.",
+    "Atelier d'injection NoSQL":"NoSQL injection lab",
+    "Injection NoSQL sur MongoDB en environnement dockerisé : contournement d'authentification et contre-mesures.":"NoSQL injection on MongoDB in a dockerised environment: authentication bypass and countermeasures.",
+    "Forensique · M2":"Forensics · M2",
+    "Analyse forensique de logs Apache":"Apache log forensics",
+    "Scripts Python et Bash : repérage des accès suspects, des méthodes illégitimes et des referers.":"Python and Bash scripts: spotting suspicious accesses, illegitimate methods and referers.",
+    "Savoir-faire":"Expertise",
+    "IA générative et LLMOps":"Generative AI and LLMOps","MLOps et développement":"MLOps and development","Développement assisté par IA":"AI-assisted development",
+    "Recherche vectorielle (pgvector)":"Vector search (pgvector)","Évaluation de prompts":"Prompt evaluation","Suivi des coûts":"Cost monitoring",
+    "Statistique et économétrie":"Statistics and econometrics","Serveurs MCP":"MCP servers","Revue de code":"Code review","Validation par les tests":"Test-based validation",
+    "Injection NoSQL":"NoSQL injection","Analyse de logs":"Log analysis","Cryptographie":"Cryptography","Contre-mesures":"Countermeasures",
+    "Formation":"Education",
+    "Master 2 Data, Sécurité et Informatique":"Master's degree (2nd year), Data, Security and Computer Science",
+    "Diplôme prévu en juin 2027":"Expected June 2027",
+    "Master 1 Économétrie et Statistiques":"Master's degree (1st year), Econometrics and Statistics",
+    "Licence Mathématiques et Informatique Appliquées, parcours Économie":"Bachelor's degree, Mathematics and Applied Computer Science, Economics track",
+    "Langues":"Languages","Français":"French","Langue maternelle":"Native","Anglais":"English","Italien":"Italian",
+    "Travaillons":"Let's work","ensemble":"together",
+    "Je recherche un poste en IA générative, MLOps / LLMOps, data science ou data engineering, en CDI ou en CDD, à partir de février 2027. Basée à Lyon.":"I am looking for a permanent or fixed-term position in generative AI, MLOps / LLMOps, data science or data engineering, starting in February 2027. Based in Lyon."
+  };
+  const META = {
+    fr: { title: "Celia Imakhloufen · Ingénieure IA / LLMOps", desc: "Portfolio de Celia Imakhloufen, ingénieure IA / LLMOps junior à Lyon : RAG, évaluation de prompts, MLOps, data science.", nav: "Navigation principale", theme: "Basculer entre thème clair et thème sombre", filt: "Filtrer les projets", sw: "Switch to English", btn: "EN" },
+    en: { title: "Celia Imakhloufen · AI / LLMOps Engineer", desc: "Portfolio of Celia Imakhloufen, junior AI / LLMOps engineer in Lyon: RAG, prompt evaluation, MLOps, data science.", nav: "Main navigation", theme: "Toggle light and dark theme", filt: "Filter projects", sw: "Passer en français", btn: "FR" }
+  };
+  const nodes = [];
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (tw.nextNode()) {
+    const n = tw.currentNode, par = n.parentElement;
+    if (!n.nodeValue.trim() || par.closest('script,style,[data-noi18n],[data-count]')) continue;
+    nodes.push({ n, fr: n.nodeValue });
+  }
+  const langBtn = document.querySelector('.langbtn');
+  const setLang = l => {
+    lang = l; root.lang = l;
+    nodes.forEach(({ n, fr }) => {
+      if (l === 'fr') { n.nodeValue = fr; return; }
+      const m = fr.match(/^(\s*)([\s\S]*?)(\s*)$/), en = EN[m[2].replace(/\s+/g, ' ')];
+      n.nodeValue = en ? m[1] + en + m[3] : fr;
+    });
+    document.querySelectorAll('[data-count]').forEach(el => {
+      el.textContent = (el.dataset.prefix || '') + fmt(+el.dataset.count) + sufOf(el);
+    });
+    const t = META[l];
+    document.title = t.title;
+    document.querySelector('meta[name="description"]').content = t.desc;
+    document.querySelector('.nav').setAttribute('aria-label', t.nav);
+    document.querySelector('.theme').setAttribute('aria-label', t.theme);
+    document.querySelector('.filters').setAttribute('aria-label', t.filt);
+    langBtn.setAttribute('aria-label', t.sw); langBtn.textContent = t.btn;
+    movePill();
+  };
+  langBtn.addEventListener('click', () => {
+    setLang(lang === 'fr' ? 'en' : 'fr');
+    try { localStorage.setItem('lang', lang); } catch (e) {}
+  });
+  let savedLang = null; try { savedLang = localStorage.getItem('lang'); } catch (e) {}
+  const want = savedLang || ((navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en');
+  if (want === 'en') setLang('en');
+
+  // Filtres des projets
+  const btns = [...document.querySelectorAll('.filters button')];
+  const cards = [...document.querySelectorAll('.card')];
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.setAttribute('aria-pressed', x === b));
+    const f = b.dataset.f;
+    cards.forEach(c => {
+      c.classList.toggle('hide', f !== 'all' && c.dataset.c !== f);
+      c.classList.add('in');
+    });
+  }));
+})();
+</script>
+</body>
+</html>
